@@ -2,12 +2,22 @@
 
 // 人物分类颜色
 const categoryColors = {
-    emperor: '#3b82f6',     // 皇帝 - 蓝色
-    minister: '#10b981',    // 文臣 - 绿色
-    general: '#f59e0b',     // 武将 - 橙色
-    eunuch: '#ef4444',      // 权宦 - 红色
-    consort: '#8b5cf6',     // 后妃 - 紫色
-    other: '#6b7280'        // 其他 - 灰色
+    emperor: '#d4a017',     // 皇帝 - 金色
+    minister: '#2d8a6e',    // 文臣 - 深绿色
+    general: '#c67b30',     // 武将 - 深橙色
+    eunuch: '#c0392b',      // 权宦 - 深红色
+    consort: '#8e44ad',     // 后妃 - 紫色
+    other: '#5d6d7e'        // 其他 - 灰色
+};
+
+// 分类名称映射
+const categoryNames = {
+    emperor: '皇帝',
+    minister: '文臣',
+    general: '武将',
+    eunuch: '权宦',
+    consort: '后妃',
+    other: '其他'
 };
 
 // 人物详情数据
@@ -736,18 +746,18 @@ const personsData = {
 
 // 关系类型样式
 const relationStyles = {
-    '父子': { color: '#3b82f6', width: 3 },
-    '母子': { color: '#3b82f6', width: 3 },
+    '父子': { color: '#3b82f6', width: 2.5 },
+    '母子': { color: '#3b82f6', width: 2.5 },
     '兄弟': { color: '#8b5cf6', width: 2 },
-    '夫妻': { color: '#ec4899', width: 3, dashes: false },
-    '妃嫔': { color: '#ec4899', width: 2, dashes: [5, 5] },
-    '君臣': { color: '#6b7280', width: 1, dashes: [2, 2] },
-    '同僚': { color: '#10b981', width: 1, dashes: [3, 3] },
-    '政敌': { color: '#ef4444', width: 2, dashes: [5, 5] },
-    '敌对': { color: '#ef4444', width: 2 },
-    '主仆': { color: '#f59e0b', width: 1, dashes: [2, 2] },
+    '夫妻': { color: '#ec4899', width: 2.5 },
+    '妃嫔': { color: '#ec4899', width: 1.5, dashes: [6, 4] },
+    '君臣': { color: '#64748b', width: 1, dashes: [4, 4] },
+    '同僚': { color: '#10b981', width: 1.5 },
+    '政敌': { color: '#ef4444', width: 1.5, dashes: [4, 2] },
+    '敌对': { color: '#dc2626', width: 2 },
+    '主仆': { color: '#f59e0b', width: 1, dashes: [3, 3] },
     '父女': { color: '#3b82f6', width: 2 },
-    '祖孙': { color: '#3b82f6', width: 2, dashes: [5, 5] },
-    '堂兄弟': { color: '#8b5cf6', width: 1, dashes: [3, 3] },
-    '合作': { color: '#10b981', width: 2 }
+    '祖孙': { color: '#3b82f6', width: 2, dashes: [6, 3] },
+    '堂兄弟': { color: '#8b5cf6', width: 1.5 },
+    '合作': { color: '#10b981', width: 1.5 }
 };

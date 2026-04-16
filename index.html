@@ -9,16 +9,25 @@
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
     <style>
         :root {
-            --primary-color: #3b82f6;
-            --primary-hover: #2563eb;
-            --bg-color: #f8fafc;
+            --emperor-gold: #d4a017;
+            --emperor-gold-light: #f5d76e;
+            --minister-green: #2d8a6e;
+            --general-orange: #c67b30;
+            --eunuch-red: #c0392b;
+            --consort-purple: #8e44ad;
+            --other-gray: #5d6d7e;
+            
+            --bg-color: #f0f2f5;
             --card-bg: #ffffff;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --border-color: #e2e8f0;
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e5e7eb;
+            
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+            --shadow-xl: 0 25px 50px rgba(0,0,0,0.15);
         }
 
         * {
@@ -45,8 +54,7 @@
         .network-container {
             flex: 1;
             position: relative;
-            background: var(--card-bg);
-            border-right: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #f8fafc 0%, #f0f2f5 100%);
         }
 
         #network {
@@ -56,102 +64,254 @@
 
         /* 右侧详情面板 */
         .detail-panel {
-            width: 400px;
+            width: 420px;
             background: var(--card-bg);
-            box-shadow: var(--shadow-lg);
+            box-shadow: var(--shadow-xl);
             overflow-y: auto;
-            transition: transform 0.3s ease;
+            z-index: 100;
         }
 
-        .detail-panel.collapsed {
-            transform: translateX(400px);
+        .detail-panel::-webkit-scrollbar {
+            width: 4px;
         }
 
+        .detail-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .detail-panel::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 2px;
+        }
+
+        /* 人物头部 */
         .panel-header {
-            padding: 24px;
-            border-bottom: 1px solid var(--border-color);
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            position: relative;
+            padding: 32px 28px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
             color: white;
+            overflow: hidden;
+        }
+
+        .panel-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .person-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .person-category.emperor {
+            background: linear-gradient(135deg, #d4a017 0%, #b8860b 100%);
+            box-shadow: 0 2px 8px rgba(212, 160, 23, 0.4);
+        }
+
+        .person-category.minister {
+            background: linear-gradient(135deg, #2d8a6e 0%, #1e6b54 100%);
+        }
+
+        .person-category.general {
+            background: linear-gradient(135deg, #c67b30 0%, #a56528 100%);
+        }
+
+        .person-category.eunuch {
+            background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+        }
+
+        .person-category.consort {
+            background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+        }
+
+        .person-category.other {
+            background: linear-gradient(135deg, #5d6d7e 0%, #4a5a6a 100%);
         }
 
         .panel-header h2 {
-            font-size: 24px;
-            font-weight: 600;
+            font-size: 28px;
+            font-weight: 700;
             margin-bottom: 8px;
+            letter-spacing: 1px;
         }
 
         .panel-header .era {
             font-size: 14px;
-            opacity: 0.9;
+            opacity: 0.75;
+            font-weight: 400;
         }
 
+        /* 详情内容 */
         .panel-content {
-            padding: 24px;
+            padding: 28px;
         }
 
-        .info-section {
-            margin-bottom: 24px;
-        }
-
-        .info-section h3 {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-
-        .info-section p {
-            font-size: 15px;
-            line-height: 1.8;
-            color: var(--text-primary);
-        }
-
+        /* 标签 */
         .tag-container {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 24px;
         }
 
         .tag {
-            display: inline-block;
-            padding: 6px 12px;
-            background: #eff6ff;
-            color: #3b82f6;
-            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-secondary);
+            border-radius: 24px;
             font-size: 13px;
             font-weight: 500;
-        }
-
-        .relation-list {
-            list-style: none;
-        }
-
-        .relation-item {
-            padding: 12px;
-            margin-bottom: 8px;
-            background: var(--bg-color);
-            border-radius: 8px;
-            cursor: pointer;
+            border: 1px solid #e2e8f0;
             transition: all 0.2s;
         }
 
+        .tag:hover {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            color: #3b82f6;
+            border-color: #bfdbfe;
+        }
+
+        /* 信息区块 */
+        .info-section {
+            margin-bottom: 28px;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+
+        .section-icon svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+        }
+
+        .info-section h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-content {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #fafbfc 0%, #f5f7f9 100%);
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-content p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            text-align: justify;
+        }
+
+        /* 关系列表 */
+        .relation-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .relation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #e5e7eb;
+        }
+
         .relation-item:hover {
-            background: #eff6ff;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #93c5fd;
             transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .relation-type-badge {
+            flex-shrink: 0;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: #4338ca;
+        }
+
+        .relation-info {
+            flex: 1;
+            min-width: 0;
         }
 
         .relation-name {
             font-weight: 600;
-            color: var(--primary-color);
+            color: var(--text-primary);
             margin-bottom: 4px;
+            font-size: 15px;
         }
 
-        .relation-type {
+        .relation-desc {
             font-size: 13px;
-            color: var(--text-secondary);
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .relation-arrow {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            color: #cbd5e0;
+            transition: all 0.2s;
+        }
+
+        .relation-item:hover .relation-arrow {
+            color: #3b82f6;
+            transform: translateX(2px);
         }
 
         /* 空状态 */
@@ -161,26 +321,40 @@
             align-items: center;
             justify-content: center;
             height: 100%;
-            padding: 40px;
+            padding: 48px;
             text-align: center;
+            background: linear-gradient(180deg, #f8fafc 0%, #f0f2f5 100%);
         }
 
-        .empty-state svg {
-            width: 120px;
-            height: 120px;
-            color: #cbd5e1;
-            margin-bottom: 24px;
+        .empty-icon {
+            width: 140px;
+            height: 140px;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-icon svg {
+            width: 60px;
+            height: 60px;
+            color: #94a3b8;
         }
 
         .empty-state h3 {
-            font-size: 18px;
+            font-size: 20px;
+            font-weight: 600;
             color: var(--text-primary);
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
 
         .empty-state p {
             font-size: 14px;
-            color: var(--text-secondary);
+            color: var(--text-muted);
+            max-width: 280px;
+            line-height: 1.7;
         }
 
         /* 顶部标题栏 */
@@ -189,9 +363,10 @@
             top: 0;
             left: 0;
             right: 0;
-            padding: 20px 24px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.98), rgba(255,255,255,0.85));
-            border-bottom: 1px solid var(--border-color);
+            padding: 18px 28px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
             z-index: 10;
             display: flex;
             align-items: center;
@@ -199,27 +374,50 @@
         }
 
         .top-bar h1 {
-            font-size: 20px;
-            font-weight: 600;
+            font-size: 18px;
+            font-weight: 700;
             color: var(--text-primary);
+            letter-spacing: 0.5px;
         }
 
         .legend {
             display: flex;
-            gap: 16px;
+            gap: 20px;
             font-size: 13px;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .legend-dot {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .legend-dot.emperor {
+            background: linear-gradient(135deg, #d4a017 0%, #b8860b 100%);
+            box-shadow: 0 2px 6px rgba(212, 160, 23, 0.4);
+        }
+
+        .legend-dot.minister {
+            background: linear-gradient(135deg, #2d8a6e 0%, #1e6b54 100%);
+        }
+
+        .legend-dot.general {
+            background: linear-gradient(135deg, #c67b30 0%, #a56528 100%);
+        }
+
+        .legend-dot.eunuch {
+            background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+        }
+
+        .legend-dot.consort {
+            background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
         }
 
         /* 控制按钮 */
@@ -228,33 +426,79 @@
             bottom: 24px;
             left: 24px;
             display: flex;
-            gap: 8px;
+            gap: 10px;
             z-index: 10;
         }
 
         .control-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
-            box-shadow: var(--shadow-sm);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
         }
 
         .control-btn:hover {
-            background: var(--bg-color);
-            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
         }
 
         .control-btn svg {
             width: 20px;
             height: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* 搜索框 */
+        .search-box {
+            position: absolute;
+            top: 80px;
+            left: 24px;
+            right: 24px;
+            z-index: 10;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            font-size: 14px;
             color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
         }
 
         /* 响应式设计 */
@@ -265,16 +509,21 @@
                 top: 0;
                 bottom: 0;
                 width: 100%;
-                max-width: 400px;
+                max-width: 420px;
                 z-index: 20;
             }
 
             .top-bar h1 {
-                font-size: 16px;
+                font-size: 14px;
             }
 
             .legend {
                 display: none;
+            }
+
+            .search-box {
+                right: 16px;
+                left: 16px;
             }
         }
     </style>
@@ -284,29 +533,36 @@
         <!-- 网络图区域 -->
         <div class="network-container">
             <div class="top-bar">
-                <h1>《明朝那些事儿》主要人物关系图</h1>
+                <h1>《明朝那些事儿》人物关系图</h1>
                 <div class="legend">
                     <div class="legend-item">
-                        <div class="legend-dot" style="background: #3b82f6;"></div>
+                        <div class="legend-dot emperor"></div>
                         <span>皇帝</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-dot" style="background: #10b981;"></div>
+                        <div class="legend-dot minister"></div>
                         <span>文臣</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-dot" style="background: #f59e0b;"></div>
+                        <div class="legend-dot general"></div>
                         <span>武将</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-dot" style="background: #ef4444;"></div>
+                        <div class="legend-dot eunuch"></div>
                         <span>权宦</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-dot" style="background: #8b5cf6;"></div>
+                        <div class="legend-dot consort"></div>
                         <span>后妃</span>
                     </div>
                 </div>
+            </div>
+
+            <div class="search-box">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" class="search-input" placeholder="搜索人物名称、标签或年代..." id="searchInput" />
             </div>
 
             <div id="network"></div>
@@ -333,38 +589,77 @@
         <!-- 详情面板 -->
         <div class="detail-panel" id="detailPanel">
             <div class="empty-state" id="emptyState">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                </svg>
+                <div class="empty-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
                 <h3>选择人物查看详情</h3>
-                <p>点击网络图中的人物节点，即可查看详细信息</p>
+                <p>点击网络图中的人物节点，即可查看详细信息与人物关系</p>
             </div>
             <div id="personDetail" style="display: none;">
                 <div class="panel-header">
-                    <h2 id="personName"></h2>
-                    <div class="era" id="personEra"></div>
+                    <div class="header-content">
+                        <div class="person-category" id="personCategory"></div>
+                        <h2 id="personName"></h2>
+                        <div class="era" id="personEra"></div>
+                    </div>
                 </div>
                 <div class="panel-content">
                     <div class="tag-container" id="personTags"></div>
                     
                     <div class="info-section">
-                        <h3>基本信息</h3>
-                        <p id="personBasic"></p>
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                            </div>
+                            <h3>基本信息</h3>
+                        </div>
+                        <div class="info-content">
+                            <p id="personBasic"></p>
+                        </div>
                     </div>
 
                     <div class="info-section">
-                        <h3>生平简介</h3>
-                        <p id="personBio"></p>
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </div>
+                            <h3>生平简介</h3>
+                        </div>
+                        <div class="info-content">
+                            <p id="personBio"></p>
+                        </div>
                     </div>
 
                     <div class="info-section">
-                        <h3>主要事迹</h3>
-                        <p id="personDeeds"></p>
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                            </div>
+                            <h3>主要事迹</h3>
+                        </div>
+                        <div class="info-content">
+                            <p id="personDeeds"></p>
+                        </div>
                     </div>
 
                     <div class="info-section">
-                        <h3>人物关系</h3>
-                        <ul class="relation-list" id="relationList"></ul>
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                            </div>
+                            <h3>人物关系</h3>
+                        </div>
+                        <div class="relation-grid" id="relationList"></div>
                     </div>
                 </div>
             </div>

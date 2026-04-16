@@ -54,11 +54,7 @@ function initNetwork() {
                    person.category === 'general' ? 22 :
                    person.category === 'minister' ? 20 :
                    person.category === 'eunuch' ? 18 : 20,
-            title: `<div style="padding: 8px; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;">
-                <div style="font-weight: 600; font-size: 15px; margin-bottom: 4px;">${person.name}</div>
-                <div style="font-size: 12px; color: #64748b;">${person.era}</div>
-                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">${person.tags.join(' · ')}</div>
-            </div>`
+            title: `${person.name}\n${person.era}\n${person.tags.join(' · ')}`
         });
 
         // 构建边（关系）
